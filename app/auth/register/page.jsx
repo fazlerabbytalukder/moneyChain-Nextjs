@@ -77,7 +77,12 @@ const page = () => {
       router.push("/dashboard");
       console.log(res.data.data.token);
     } catch (e) {
-      console.log(e.response.data.message);
+      // console.log(e.response.data.message);
+      if (e.response?.status === 422) {
+        toast.error(e.response.data.message);
+      } else {
+        console.log("register error:", e.response.data.message);
+      }
     } finally {
       setLoading(false);
     }
