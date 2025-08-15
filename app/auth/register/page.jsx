@@ -1,7 +1,9 @@
 "use client";
 import axios from "axios";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 const page = () => {
   const [fristName, setFristName] = useState("");
@@ -15,6 +17,21 @@ const page = () => {
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [terms, setTerms] = useState(false);
   const [countries, setCountries] = useState([]);
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const removeData = () => {
+    setFristName("");
+    setLastName("");
+    setEmail("");
+    setUsername("");
+    setPhone("");
+    setCountry("");
+    setGender("");
+    setPassword("");
+    setPasswordConfirmation("");
+    setTerms(false);
+  };
 
   const allCountry = async () => {
     try {
@@ -31,6 +48,7 @@ const page = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       const requestBody = {
         first_name: fristName,
@@ -53,9 +71,15 @@ const page = () => {
           },
         }
       );
-      console.log(res.data);
+      localStorage.setItem("token", res.data.data.token);
+      toast.success("Register successful!");
+      removeData();
+      router.push("/dashboard");
+      console.log(res.data.data.token);
     } catch (e) {
       console.log(e.response.data.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -242,7 +266,7 @@ const page = () => {
                 className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full"
                 type="submit"
               >
-                Register
+                {loading ? "Loading..." : "Register"}
               </button>
             </div>
             <div className="mt-4 text-center">
