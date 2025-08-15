@@ -1,6 +1,7 @@
 "use client";
 import axios from "axios";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-toastify";
 
@@ -9,6 +10,7 @@ const page = () => {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -25,6 +27,7 @@ const page = () => {
 
       localStorage.setItem("token", token);
       toast.success("Login successful!");
+      router.push("/dashboard");
     } catch (e) {
       if (e.response.status === 422) {
         toast.error(e.response.data.message);
