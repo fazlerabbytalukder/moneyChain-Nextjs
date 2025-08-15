@@ -1,12 +1,74 @@
+"use client";
+import axios from "axios";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const page = () => {
+  const [fristName, setFristName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState("");
+  const [gender, setGender] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [terms, setTerms] = useState(false);
+  const [countries, setCountries] = useState([]);
+
+  const allCountry = async () => {
+    try {
+      const res = await axios.get(
+        "https://moneychain.tdevs.co/api/get-countries"
+      );
+      setCountries(res.data.data || []);
+    } catch (e) {
+      console.log(e.response.data);
+    }
+  };
+
+  // console.log(countries);
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    try {
+      const requestBody = {
+        first_name: fristName,
+        last_name: lastName,
+        email: email,
+        username: username,
+        phone: phone,
+        country: country,
+        gender: gender,
+        password: password,
+        password_confirmation: passwordConfirmation,
+        i_agree: terms,
+      };
+      const res = await axios.post(
+        "https://moneychain.tdevs.co/api/auth/user/register",
+        requestBody,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      console.log(res.data);
+    } catch (e) {
+      console.log(e.response.data.message);
+    }
+  };
+
+  useEffect(() => {
+    allCountry();
+  }, [country]);
+
   return (
     <div>
       <div className="flex flex-col items-center justify-center h-screen">
         <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
           <h1 className="text-3xl font-bold mb-5">Register</h1>
-          <form>
+          <form onSubmit={handleRegister}>
             <div className="mb-4">
               <label
                 className="block text-gray-700 text-sm font-bold mb-2"
@@ -19,6 +81,8 @@ const page = () => {
                 id="first_name"
                 type="text"
                 placeholder="First Name"
+                value={fristName}
+                onChange={(e) => setFristName(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -33,6 +97,8 @@ const page = () => {
                 id="last_name"
                 type="text"
                 placeholder="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -47,6 +113,8 @@ const page = () => {
                 id="email"
                 type="text"
                 placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -61,6 +129,8 @@ const page = () => {
                 id="username"
                 type="text"
                 placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -75,6 +145,8 @@ const page = () => {
                 id="phone"
                 type="text"
                 placeholder="Phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -86,12 +158,19 @@ const page = () => {
               </label>
               <select
                 className="border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                id="gender"
+                id="country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
               >
-                <option value="">Select country</option>
-                <option value="bd">bd</option>
-                <option value="gd">gd</option>
-                <option value="gd">gd</option>
+                <option value="">Select Country</option>
+                {countries.map((country) => (
+                  <option
+                    key={country.name}
+                    value={`${country.dial_code}:${country.name}`}
+                  >
+                    {country.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="mb-4">
@@ -104,6 +183,8 @@ const page = () => {
               <select
                 className="border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                 id="gender"
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
               >
                 <option value="">Select Gender</option>
                 <option value="male">Male</option>
@@ -123,6 +204,8 @@ const page = () => {
                 id="password"
                 type="text"
                 placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -137,6 +220,8 @@ const page = () => {
                 id="password_confirmation"
                 type="text"
                 placeholder="Confirm Password"
+                value={passwordConfirmation}
+                onChange={(e) => setPasswordConfirmation(e.target.value)}
               />
             </div>
             <div className="mb-4">
@@ -144,6 +229,8 @@ const page = () => {
                 <input
                   type="checkbox"
                   className="form-checkbox h-5 w-5 text-blue-600"
+                  checked={terms}
+                  onChange={(e) => setTerms(e.target.checked)}
                 />
                 <span className="ml-2 text-gray-700">
                   Agree terms and conditions
