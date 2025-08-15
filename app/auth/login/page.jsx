@@ -8,10 +8,12 @@ const page = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     // console.log(email, password, rememberMe);
+    setLoading(true);
     try {
       const res = await axios.post(
         "https://moneychain.tdevs.co/api/auth/user/login",
@@ -19,9 +21,18 @@ const page = () => {
         { headers: { "Content-Type": "application/json" } }
       );
       // console.log(res.data.message);
+      const token = res.data.data.token;
+
+      localStorage.setItem("token", token);
       toast.success("Login successful!");
     } catch (e) {
-      console.log(e.response.data.message);
+      if (e.response.status === 422) {
+        toast.error(e.response.data.message);
+      } else {
+        console.log(e.response.data.message);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -78,7 +89,7 @@ const page = () => {
               className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full"
               type="submit"
             >
-              Login
+              {loading ? "loading..." : "Login"}
             </button>
           </div>
 
